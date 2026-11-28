@@ -21,7 +21,6 @@ export default function CityMapCanvas({
       </div>
       <div className="wander-road wander-road--horizontal" />
       <div className="wander-road wander-road--vertical" />
-      <div className="wander-road wander-road--diagonal" />
       <div className="wander-route" aria-label="Itinerary route">
         {LANDMARKS.map((landmark, index) => (
           <div className={`wander-landmark ${index === activeNode ? "is-active" : ""}`} key={landmark.name} style={{ ["--landmark-color" as string]: landmark.color }}>

@@ -17,6 +17,7 @@ export type TempleLevel = {
   concept: string;
   disks: number;
   pegs: 3 | 4;
+  sceneImage?: string;
   starterCodeByLanguage: Record<TempleLanguage, string>;
 };
 
@@ -132,6 +133,8 @@ export const TEMPLE_LEVELS: TempleLevel[] = [
     concept: "Base Case",
     disks: 1,
     pegs: 3,
+    sceneImage:
+      "https://res.cloudinary.com/ikjuljmm/image/upload/f_auto,q_auto,w_1600/v1795843187/templeOfEchoesScene1.png",
     starterCodeByLanguage: starters(pyBase, javaBase, cppBase),
   },
   {

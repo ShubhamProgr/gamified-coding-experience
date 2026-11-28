@@ -24,7 +24,8 @@ const THUMBNAIL_PUBLIC_IDS = {
     "https://res.cloudinary.com/ikjuljmm/image/upload/v1793449404/algoBattleThumbnail-clean.png",
   wanderlist:
     "https://res.cloudinary.com/ikjuljmm/image/upload/v1793449404/wanderListThumbnail.png",
-  temple: "/temple.svg",
+  temple:
+    "https://res.cloudinary.com/ikjuljmm/image/upload/v1795841895/templeOfEchoes.png",
 };
 
 function cloudinaryThumbnail(source: string, width = 1024) {
@@ -92,7 +93,7 @@ const GAMES: Game[] = [
       "Guide Kira through an ancient temple by writing the recursive Tower of Hanoi. Watch every call stack frame and disk move come alive.",
     href: "/temple",
     tags: ["Python", "Java", "C++", "Recursion", "Hanoi", "12 Levels"],
-    image: THUMBNAIL_PUBLIC_IDS.temple,
+    image: cloudinaryThumbnail(THUMBNAIL_PUBLIC_IDS.temple),
   },
 ];
 
@@ -444,7 +445,7 @@ export default function Home() {
                       ) : game.id === "wanderlist" ? (
                         <span className="game-card-wander-scene" aria-label="Daytime city itinerary">☀️ 🏨 ☕ 🏛️ 🌲</span>
                       ) : game.id === "temple" ? (
-                        <span className="game-card-temple-scene" aria-label="Ancient temple with glowing discs">🏛️ 🪨 ✨</span>
+                        <span className="game-card-temple-scene" aria-label="Desert pyramid temple with glowing discs">🏜️ 🔺 ☀️</span>
                       ) : (
                         <>
                           <span className="game-card-planet" />

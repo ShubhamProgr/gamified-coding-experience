@@ -168,6 +168,7 @@ export default function TemplePage() {
                 index={playback.index}
                 disks={current.disks}
                 pegs={current.pegs}
+                sceneImage={current.sceneImage}
               />
               <TemplePlaybackControls
                 index={playback.index}

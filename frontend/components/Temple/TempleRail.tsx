@@ -44,13 +44,15 @@ export default function TempleRail({
           <Link href="/" className="temple-brand-mark" aria-label="Back to game hub">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
-                d="M12 2.5 2.5 7h19L12 2.5ZM5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"
+                d="M12 3 2.8 20h18.4L12 3Z"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.6"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
+              <path d="M6.4 15.2h11.2" fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.7" />
+              <circle cx="12" cy="12.2" r="1.7" fill="currentColor" />
             </svg>
           </Link>
           <div className="temple-rail-brand-text">

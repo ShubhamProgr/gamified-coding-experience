@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import BuyMeACoffeeButton from "@/components/UI/BuyMeACoffeeButton";
 
 type Game = {
   id: string;
@@ -26,6 +27,13 @@ const THUMBNAIL_PUBLIC_IDS = {
     "https://res.cloudinary.com/ikjuljmm/image/upload/v1793449404/wanderListThumbnail.png",
   temple:
     "https://res.cloudinary.com/ikjuljmm/image/upload/v1795841895/templeOfEchoes.png",
+};
+
+const LANDING_SCENE_IMAGES = {
+  space:
+    "https://res.cloudinary.com/ikjuljmm/image/upload/f_auto,q_auto,w_2400/v1795871896/landingImage1.png",
+  city:
+    "https://res.cloudinary.com/ikjuljmm/image/upload/f_auto,q_auto,w_2400/v1795871895/landingImage2.png",
 };
 
 function cloudinaryThumbnail(source: string, width = 1024) {
@@ -235,30 +243,14 @@ export default function Home() {
   return (
     <main className="home-shell" ref={shellRef}>
       <div className="home-scene" aria-hidden="true">
-        <div className="home-space" />
-        <div className="home-city">
-          <div className="home-city-sun" />
-          <div className="home-city-clouds" />
-          <div className="home-city-skyline">
-            <div className="home-city-landmark home-city-landmark--monument">
-              <span className="home-city-landmark-label">MONUMENT</span>
-            </div>
-            <div className="home-city-landmark home-city-landmark--museum">
-              <span className="home-city-landmark-label">MUSEUM</span>
-            </div>
-            <div className="home-city-landmark home-city-landmark--cafe">
-              <span className="home-city-landmark-label">CAFE</span>
-            </div>
-            <span className="home-city-building home-city-building--one" />
-            <span className="home-city-building home-city-building--two" />
-            <span className="home-city-building home-city-building--three" />
-          </div>
-          <div className="home-city-ground">
-            <span className="home-city-road" />
-            <span className="home-city-tree home-city-tree--one" />
-            <span className="home-city-tree home-city-tree--two" />
-          </div>
-        </div>
+        <div
+          className="home-space"
+          style={{ backgroundImage: `url(${LANDING_SCENE_IMAGES.space})` }}
+        />
+        <div
+          className="home-city"
+          style={{ backgroundImage: `url(${LANDING_SCENE_IMAGES.city})` }}
+        />
         <div className="home-stars">
           <span className="shooting-star shooting-star--1" />
           <span className="shooting-star shooting-star--2" />
@@ -520,6 +512,22 @@ export default function Home() {
             Play Rover Adventure <span aria-hidden="true">→</span>
           </Link>
         </section>
+
+        <footer className="home-footer">
+          <div className="home-footer-content">
+            <div className="home-footer-text">
+              <span className="home-footer-eyebrow">SUPPORT THE JOURNEY</span>
+              <p className="home-footer-copy">
+                Free &amp; open gamified CS education. Help fuel cloud servers
+                and new missions.
+              </p>
+            </div>
+            <BuyMeACoffeeButton customText="Buy me a coffee" />
+          </div>
+          <div className="home-footer-bottom">
+            <span>© {new Date().getFullYear()} Mars Rover &amp; Gamified CS</span>
+          </div>
+        </footer>
       </div>
     </main>
   );

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import BuyMeACoffeeButton from "@/components/UI/BuyMeACoffeeButton";
+import SupportUpiButton from "@/components/UI/SupportUpiButton";
 
 type Game = {
   id: string;
@@ -522,7 +522,7 @@ export default function Home() {
                 and new missions.
               </p>
             </div>
-            <BuyMeACoffeeButton customText="Buy me a coffee" />
+            <SupportUpiButton />
           </div>
           <div className="home-footer-bottom">
             <span>© {new Date().getFullYear()} Mars Rover &amp; Gamified CS</span>

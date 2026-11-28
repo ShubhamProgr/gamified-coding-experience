@@ -4310,7 +4310,7 @@ html, body {
 
 
 /* =========================================
-   Bottom Page Footer & Buy Me a Coffee
+   Bottom Page Footer & UPI Support
    ========================================= */
 
 .home-footer {
@@ -4355,7 +4355,7 @@ html, body {
   max-width: 500px;
 }
 
-/* Buy Me a Coffee Button */
+/* Support Button */
 .home-bmc-button {
   display: inline-flex;
   align-items: center;
@@ -4367,8 +4367,10 @@ html, body {
   border-radius: 8px;
   font-size: 0.9rem;
   font-weight: 600;
+  font-family: inherit;
   text-decoration: none;
   letter-spacing: 0.03em;
+  cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 0 12px rgba(255, 221, 0, 0.1);
 }
@@ -4394,6 +4396,144 @@ html, body {
   font-size: 0.75rem;
   color: rgba(255, 255, 255, 0.35);
   text-align: center;
+}
+
+/* ── UPI Modal ──────────────────────────────────────────────────── */
+.upi-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 7, 13, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fade-in 0.2s ease;
+}
+
+.upi-modal {
+  position: relative;
+  width: min(400px, calc(100vw - 32px));
+  padding: 32px 28px 24px;
+  border: 1px solid var(--space-border-glow);
+  border-radius: var(--radius-lg);
+  background: var(--space-mid);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.7), 0 0 24px rgba(255, 221, 0, 0.08);
+  text-align: center;
+  animation: modal-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.upi-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 18px;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.upi-modal-close:hover { color: var(--text-primary); }
+
+.upi-modal-title {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+  color: var(--text-primary);
+}
+
+.upi-modal-subtitle {
+  margin: 0 0 20px;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.upi-qr {
+  display: block;
+  margin: 0 auto 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--space-border);
+}
+
+.upi-id-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.upi-id {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--space-surface);
+  border: 1px solid var(--space-border);
+  color: var(--glow-cyan);
+  font-family: var(--font-code);
+  font-size: 0.82rem;
+  user-select: all;
+}
+
+.upi-copy-btn {
+  padding: 5px 12px;
+  border: 1px solid var(--space-border-glow);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.upi-copy-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--glow-cyan);
+}
+
+.upi-amounts {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.upi-amount-btn {
+  padding: 8px 18px;
+  border: 1px solid rgba(255, 221, 0, 0.35);
+  border-radius: var(--radius-md);
+  background: rgba(255, 221, 0, 0.06);
+  color: #ffdd00;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.upi-amount-btn:hover {
+  background: #ffdd00;
+  color: #0b0d12;
+  box-shadow: 0 0 14px rgba(255, 221, 0, 0.35);
+  transform: translateY(-1px);
+}
+.upi-amount-btn--custom {
+  border-color: var(--space-border-glow);
+  color: var(--text-secondary);
+  background: transparent;
+}
+.upi-amount-btn--custom:hover {
+  background: var(--space-border-glow);
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+.upi-modal-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.72rem;
 }
 
 @media (max-width: 640px) {

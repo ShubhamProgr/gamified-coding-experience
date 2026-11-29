@@ -11,6 +11,7 @@ import WanderToolbar from "@/components/WanderList/WanderToolbar";
 import PlaybackControls from "@/components/WanderList/Playback/PlaybackControls";
 import { useWanderPlayback } from "@/components/WanderList/Playback/useWanderPlayback";
 import { WANDER_LEVELS, type WanderLanguage } from "@/components/WanderList/config/levelsConfig";
+import { getLevelLandmarks } from "@/components/WanderList/config/landmarksConfig";
 import { getWanderListSave, runWanderList, saveWanderList, type WanderRunResult } from "@/lib/api";
 
 const LOCAL_KEY = "wanderlist_save";
@@ -27,6 +28,7 @@ export default function WanderListPage() {
   const [activeNode, setActiveNode] = useState(0);
   const [result, setResult] = useState<WanderRunResult | null>(null);
   const current = WANDER_LEVELS[level - 1];
+  const landmarks = useMemo(() => getLevelLandmarks(level), [level]);
   const playback = useWanderPlayback(result?.timeline.length ?? 0, result);
   const codeKey = `${level}:${language}`;
   const code = codes[codeKey] ?? codes[String(level)] ?? current.starterCodeByLanguage[language];
@@ -35,7 +37,7 @@ export default function WanderListPage() {
   const activeVisit = visitEvents[visitEvents.length - 1];
   const nodeIndexFromId = (nodeId: unknown): number => {
     const numeric = typeof nodeId === "string" ? Number(nodeId.replace("node_", "")) : Number.NaN;
-    return Number.isFinite(numeric) ? Math.max(0, Math.min(4, numeric - 1)) : 0;
+    return Number.isFinite(numeric) ? Math.max(0, Math.min(landmarks.length - 1, numeric - 1)) : 0;
   };
   const activeNodeFromTimeline = typeof activeVisit?.node_id === "string"
     ? nodeIndexFromId(activeVisit.node_id)

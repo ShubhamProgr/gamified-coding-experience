@@ -1,13 +1,17 @@
 "use client";
 
+import { routePosition } from "../config/landmarksConfig";
+
 type Props = {
   direction: "forward" | "backward";
   position: number;
+  count?: number;
 };
 
-export default function TravelerAvatar({ direction, position }: Props) {
+export default function TravelerAvatar({ direction, position, count = 5 }: Props) {
+  const { left } = routePosition(position, count);
   return (
-    <div className={`wander-tourist wander-tourist--${direction}`} style={{ left: `${10 + position * 21}%` }} aria-label="Tourist traveling between itinerary nodes">
+    <div className={`wander-tourist wander-tourist--${direction}`} style={{ left }} aria-label="Tourist traveling between itinerary nodes">
       <div className="wander-tourist__shadow" />
       <div className="wander-tourist__legs"><i /><i /></div>
       <div className="wander-tourist__shoes"><i /><i /></div>

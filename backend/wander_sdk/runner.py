@@ -54,12 +54,47 @@ CIRCULAR_LEVELS = {9, 10, 11}
 DOUBLY_LEVELS = {13, 14, 15, 16}
 LEVELS_WITH_NEW_NODE = {4, 6}
 
-SEED_NODES = (
-    ("Grand Hotel", "hotel", 48.86, 2.34),
-    ("Café de Flore", "cafe", 48.86, 2.35),
-    ("City Museum", "museum", 48.87, 2.34),
-    ("Clock Tower", "monument", 48.86, 2.33),
-)
+# Every landmark the city map can draw, keyed by name.
+LANDMARKS = {
+    "Grand Hotel": ("hotel", 48.86, 2.34),
+    "Café de Flore": ("cafe", 48.86, 2.35),
+    "City Museum": ("museum", 48.87, 2.34),
+    "Clock Tower": ("monument", 48.86, 2.33),
+    "Sunset Lookout": ("viewpoint", 48.865, 2.339),
+    "Riverside Market": ("market", 48.857, 2.352),
+    "Old Library": ("library", 48.864, 2.344),
+    "Botanical Garden": ("garden", 48.856, 2.328),
+    "Art Gallery": ("gallery", 48.861, 2.335),
+    "Harbor Pier": ("pier", 48.853, 2.345),
+    "Cathedral": ("monument", 48.859, 2.338),
+    "Train Station": ("station", 48.865, 2.351),
+}
+
+# Each level follows a different route. Routes grow longer and reorder landmarks
+# as the ladder progresses so later levels demand more traversal work.
+LEVEL_ROUTES: dict[int, tuple[str, ...]] = {
+    1: ("Grand Hotel", "City Museum", "Clock Tower", "Sunset Lookout"),
+    2: ("Café de Flore", "Riverside Market", "Old Library", "Botanical Garden"),
+    3: ("Grand Hotel", "Clock Tower", "Harbor Pier", "City Museum"),
+    4: ("Grand Hotel", "City Museum", "Clock Tower", "Riverside Market", "Sunset Lookout"),
+    5: ("Grand Hotel", "Riverside Market", "City Museum", "Clock Tower", "Botanical Garden"),
+    6: ("Grand Hotel", "City Museum", "Old Library", "Art Gallery", "Train Station"),
+    7: ("Grand Hotel", "Café de Flore", "Clock Tower", "Harbor Pier", "Sunset Lookout"),
+    8: ("Grand Hotel", "City Museum", "Botanical Garden", "Clock Tower", "Old Library"),
+    9: ("Grand Hotel", "Riverside Market", "Art Gallery", "City Museum", "Clock Tower", "Harbor Pier"),
+    10: ("Grand Hotel", "Old Library", "Harbor Pier", "Sunset Lookout", "City Museum", "Botanical Garden"),
+    11: ("Grand Hotel", "Café de Flore", "Art Gallery", "Clock Tower", "Riverside Market", "Cathedral"),
+    12: ("Grand Hotel", "City Museum", "Sunset Lookout", "Old Library", "Clock Tower", "Art Gallery"),
+    13: ("Grand Hotel", "Harbor Pier", "Botanical Garden", "Café de Flore", "City Museum", "Clock Tower"),
+    14: ("Grand Hotel", "Art Gallery", "City Museum", "Riverside Market", "Old Library", "Sunset Lookout"),
+    15: ("Grand Hotel", "Café de Flore", "City Museum", "Clock Tower", "Harbor Pier", "Botanical Garden"),
+    16: ("Grand Hotel", "Sunset Lookout", "Old Library", "Art Gallery", "City Museum", "Clock Tower"),
+}
+
+
+def _route_for_level(level_id: int) -> tuple[tuple[str, str, float, float], ...]:
+    names = LEVEL_ROUTES.get(level_id, LEVEL_ROUTES[1])
+    return tuple((name, *LANDMARKS[name]) for name in names)
 
 
 @dataclass
@@ -74,10 +109,13 @@ class _NodeView:
 # ── Chain helpers ──────────────────────────────────────────────────────────
 
 
-def _build_chain(circular: bool = False, doubly: bool = False) -> tuple[Node, list[Node]]:
+def _build_chain(level_id: int = 1) -> tuple[Node, list[Node]]:
+    circular = level_id in CIRCULAR_LEVELS
+    doubly = level_id in DOUBLY_LEVELS
+    route = _route_for_level(level_id)
     nodes = [
         Node(name, category, lat, lng, node_id=f"node_{index}")
-        for index, (name, category, lat, lng) in enumerate(SEED_NODES, start=1)
+        for index, (name, category, lat, lng) in enumerate(route, start=1)
     ]
     for left, right in zip(nodes, nodes[1:]):
         left.next = right
@@ -361,9 +399,7 @@ def run_submission(code: str, level_id: int = 1, language: str = "python") -> Ru
         return _run_compiled_submission(code, level_id, language)
 
     started = time.monotonic()
-    circular = level_id in CIRCULAR_LEVELS
-    doubly = level_id in DOUBLY_LEVELS
-    head, nodes = _build_chain(circular, doubly)
+    head, nodes = _build_chain(level_id)
     seed_ids = [node.node_id for node in nodes]
     timeline: list[dict[str, Any]] = [
         {"action": "INITIAL_STATE", "nodes": [node.snapshot() for node in nodes]}
@@ -478,10 +514,14 @@ def run_submission(code: str, level_id: int = 1, language: str = "python") -> Ru
 # ── Compiled languages ─────────────────────────────────────────────────────
 
 
-def _initial_state_json(circular: bool = False, doubly: bool = False) -> str:
+def _initial_state_json(
+    route: tuple[tuple[str, str, float, float], ...],
+    circular: bool = False,
+    doubly: bool = False,
+) -> str:
     nodes = []
-    count = len(SEED_NODES)
-    for index, (name, category, _lat, _lng) in enumerate(SEED_NODES, start=1):
+    count = len(route)
+    for index, (name, category, _lat, _lng) in enumerate(route, start=1):
         next_id = f"node_{index + 1}" if index < count else (f"node_1" if circular else None)
         prev_id = f"node_{index - 1}" if index > 1 else (f"node_{count}" if (circular and doubly) else None)
         if not doubly:
@@ -496,29 +536,66 @@ def _embed_string(value: str) -> str:
     return value.replace("\\", "\\\\").replace('"', '\\"')
 
 
-def _link_setup(circular: bool, doubly: bool) -> str:
+def _link_setup(
+    route: tuple[tuple[str, str, float, float], ...], circular: bool, doubly: bool
+) -> str:
+    count = len(route)
     statements = [
-        "n2.prev = &n1;", "n3.prev = &n2;", "n4.prev = &n3;",
+        f"n{index}.prev = &n{index - 1};" for index in range(2, count + 1)
     ] if doubly else []
     if circular:
-        statements.append("n4.next = &n1;")
+        statements.append(f"n{count}.next = &n1;")
         if doubly:
-            statements.append("n1.prev = &n4;")
+            statements.append(f"n1.prev = &n{count};")
     return " ".join(statements)
 
 
-def _link_setup_java(circular: bool, doubly: bool) -> str:
+def _link_setup_java(
+    route: tuple[tuple[str, str, float, float], ...], circular: bool, doubly: bool
+) -> str:
+    count = len(route)
     statements = [
-        "n2.prev = n1;", "n3.prev = n2;", "n4.prev = n3;",
+        f"n{index}.prev = n{index - 1};" for index in range(2, count + 1)
     ] if doubly else []
     if circular:
-        statements.append("n4.next = n1;")
+        statements.append(f"n{count}.next = n1;")
         if doubly:
-            statements.append("n1.prev = n4;")
+            statements.append(f"n1.prev = n{count};")
     return " ".join(statements)
 
 
-def _cpp_source(code: str, circular: bool, doubly: bool) -> str:
+def _cpp_declarations(route: tuple[tuple[str, str, float, float], ...]) -> str:
+    return ", ".join(
+        f'n{index}("{_embed_string(name)}")'
+        for index, (name, _category, _lat, _lng) in enumerate(route, start=1)
+    )
+
+
+def _cpp_chain_links(route: tuple[tuple[str, str, float, float], ...]) -> str:
+    return " ".join(
+        f"n{index}.next = &n{index + 1};" for index in range(1, len(route))
+    )
+
+
+def _java_declarations(route: tuple[tuple[str, str, float, float], ...]) -> str:
+    return ", ".join(
+        f'n{index} = new Node("{_embed_string(name)}")'
+        for index, (name, _category, _lat, _lng) in enumerate(route, start=1)
+    )
+
+
+def _java_chain_links(route: tuple[tuple[str, str, float, float], ...]) -> str:
+    return " ".join(
+        f"n{index}.next = n{index + 1};" for index in range(1, len(route))
+    )
+
+
+def _cpp_source(
+    code: str,
+    route: tuple[tuple[str, str, float, float], ...],
+    circular: bool,
+    doubly: bool,
+) -> str:
     template = r'''
 #include <iostream>
 #include <string>
@@ -617,8 +694,8 @@ static void wander_call_solve(F&& fn) {
 @CODE@
 
 int main() {
-  WNode n1("Grand Hotel"), n2("Café de Flore"), n3("City Museum"), n4("Clock Tower");
-  n1.next = &n2; n2.next = &n3; n3.next = &n4;
+  WNode @DECLS@;
+  @CHAIN@
   @LINKS@
   std::cout << "@INITIAL@" << std::endl;
   std::cout << "{\"action\":\"VISIT_NODE\",\"node_id\":\"node_1\"}" << std::endl;
@@ -629,8 +706,10 @@ int main() {
 '''
     return (
         template.replace("@CODE@", code)
-        .replace("@LINKS@", _link_setup(circular, doubly))
-        .replace("@INITIAL@", _embed_string(_initial_state_json(circular, doubly)))
+        .replace("@DECLS@", _cpp_declarations(route))
+        .replace("@CHAIN@", _cpp_chain_links(route))
+        .replace("@LINKS@", _link_setup(route, circular, doubly))
+        .replace("@INITIAL@", _embed_string(_initial_state_json(route, circular, doubly)))
     )
 
 
@@ -670,7 +749,12 @@ def _instrument_java(code: str) -> str:
     return code
 
 
-def _java_source(code: str, circular: bool, doubly: bool) -> str:
+def _java_source(
+    code: str,
+    route: tuple[tuple[str, str, float, float], ...],
+    circular: bool,
+    doubly: bool,
+) -> str:
     template = r'''
 import java.util.*;
 
@@ -714,8 +798,8 @@ public class Main {
 @CODE@
 
   public static void main(String[] args) {
-    Node n1 = new Node("Grand Hotel"), n2 = new Node("Café de Flore"), n3 = new Node("City Museum"), n4 = new Node("Clock Tower");
-    n1.next = n2; n2.next = n3; n3.next = n4;
+    Node @DECLS@;
+    @CHAIN@
     @LINKS@
     System.out.println("@INITIAL@");
     System.out.println("{\"action\":\"VISIT_NODE\",\"node_id\":\"node_1\"}");
@@ -727,8 +811,10 @@ public class Main {
     instrumented = _instrument_java(code)
     return (
         template.replace("@CODE@", instrumented)
-        .replace("@LINKS@", _link_setup_java(circular, doubly))
-        .replace("@INITIAL@", _embed_string(_initial_state_json(circular, doubly)))
+        .replace("@DECLS@", _java_declarations(route))
+        .replace("@CHAIN@", _java_chain_links(route))
+        .replace("@LINKS@", _link_setup_java(route, circular, doubly))
+        .replace("@INITIAL@", _embed_string(_initial_state_json(route, circular, doubly)))
         .replace("@SOLVE_CALL@", _java_solve_call(code))
     )
 
@@ -832,7 +918,8 @@ def _compiled_result(
 
 
 def _run_compiled_submission(code: str, level_id: int, language: str) -> RunResult:
-    seed_ids = [f"node_{index}" for index in range(1, len(SEED_NODES) + 1)]
+    route = _route_for_level(level_id)
+    seed_ids = [f"node_{index}" for index in range(1, len(route) + 1)]
     if len(code) > 20_000:
         return RunResult(
             False, 0,
@@ -856,7 +943,7 @@ def _run_compiled_submission(code: str, level_id: int, language: str) -> RunResu
     try:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp_dir:
             if language == "cpp":
-                source = _cpp_source(code, circular, doubly)
+                source = _cpp_source(code, route, circular, doubly)
                 source_path = os.path.join(temp_dir, "main.cpp")
                 executable = os.path.join(temp_dir, "wander.exe" if os.name == "nt" else "wander")
                 with open(source_path, "w", encoding="utf-8") as file:
@@ -867,7 +954,7 @@ def _run_compiled_submission(code: str, level_id: int, language: str) -> RunResu
                 )
                 process = subprocess.run([executable], capture_output=True, text=True, timeout=3)
             else:
-                source = _java_source(code, circular, doubly)
+                source = _java_source(code, route, circular, doubly)
                 source_path = os.path.join(temp_dir, "Main.java")
                 with open(source_path, "w", encoding="utf-8") as file:
                     file.write(source)

@@ -1,14 +1,23 @@
 "use client";
 
-import { LANDMARKS } from "../config/landmarksConfig";
+import { getLevelLandmarks } from "../config/landmarksConfig";
 
-export default function PointerGraphCanvas({ circular = false, doubly = false }: { circular?: boolean; doubly?: boolean }) {
+export default function PointerGraphCanvas({
+  level = 1,
+  circular = false,
+  doubly = false,
+}: {
+  level?: number;
+  circular?: boolean;
+  doubly?: boolean;
+}) {
+  const landmarks = getLevelLandmarks(level);
   return (
     <section className="wander-graph">
       <div className="wander-city-header"><span>🔗 POINTER GRAPH</span><small>{doubly ? "DOUBLY LINKED" : circular ? "CIRCULAR ROUTE" : "SINGLY LINKED"}</small></div>
       <div className="wander-nodes">
-        {LANDMARKS.map((landmark, index) => (
-          <div className="wander-node-wrap" key={landmark.name}>
+        {landmarks.map((landmark, index) => (
+          <div className="wander-node-wrap" key={`${landmark.name}-${index}`}>
             {index > 0 && <div className="wander-pointer wander-pointer--next">➜ <small>next</small></div>}
             <article className="wander-node" style={{ ["--landmark-color" as string]: landmark.color }}>
               {doubly && <small className="wander-node-pointer">← prev</small>}

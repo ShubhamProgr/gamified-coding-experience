@@ -13,7 +13,7 @@ export default function DualCanvasContainer({
   direction: "forward" | "backward";
 }) {
   return <div className="wander-dual-canvas">
-    <CityMapCanvas activeNode={activeNode} direction={direction} />
-    <PointerGraphCanvas circular={level >= 9 && level <= 11} doubly={level >= 12} />
+    <CityMapCanvas level={level} activeNode={activeNode} direction={direction} />
+    <PointerGraphCanvas level={level} circular={level >= 9 && level <= 11} doubly={level >= 12} />
   </div>;
 }

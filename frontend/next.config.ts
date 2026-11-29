@@ -27,6 +27,7 @@ const nextConfig: NextConfig = {
       { source: "/auth/:path*", destination: `${backendProxyTarget}/auth/:path*` },
       { source: "/games/:path*", destination: `${backendProxyTarget}/games/:path*` },
       { source: "/algo-battle/:path*", destination: `${backendProxyTarget}/algo-battle/:path*` },
+      { source: "/wanderlist/run", destination: `${backendProxyTarget}/wanderlist/run` },
       { source: "/ws/:path*", destination: `${backendProxyTarget}/ws/:path*` },
       { source: "/run", destination: `${backendProxyTarget}/run` },
       { source: "/health", destination: `${backendProxyTarget}/health` },
